@@ -36,37 +36,53 @@ Answer: /health only checks that the API process is running and answering reques
 
 ### Checkpoint 3 · Evidence
 
-- Local branch:
-- Local commit SHA:
+- Local branch: main
+- Local commit SHA: 5a8506fba15e47d963382ff4956b6383331166d0
 - Local API test count:
-- Actions run source (`main`, `PULL REQUEST` or `UNAVAILABLE`):
-- Actions run URL:
-- `tests` job status:
-- `docker-build` job status:
-- Container smoke result or first failed CI step:
+.......                                                                                                          [100%]
+7 passed in 1.12s
+- Actions run source (`main`, `PULL REQUEST` or `UNAVAILABLE`): main
+- Actions run URL: https://github.com/patrickyrda/ai53-leaf-phase2/actions/runs/46656430084/job/142674198057
+- `tests` job status: PASS
+- `docker-build` job status: PASS
+- Container smoke result or first failed CI step: 
+Downloading cpython-3.12.16-linux-x86_64-gnu (download) (33.1MiB)
+ Downloaded cpython-3.12.16-linux-x86_64-gnu (download)
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Installed 32 packages in 56ms
+PASS GET /ready (model_version=phase1-reference-v1)
+PASS GET /health
+PASS POST /predict (label=angular_leaf_spot, model_version=phase1-reference-v1)
+{
+  "label": "angular_leaf_spot",
+  "confidence": 0.5016346573829651,
+  "model_version": "phase1-reference-v1"
+}
+
 
 For the two job statuses, use `PASS`, `FAIL`, `PENDING`, `SKIPPED`, `CANCELLED` or `UNAVAILABLE`. Use `SKIPPED` when Actions shows that a job was skipped. Use `UNAVAILABLE` for missing CI evidence.
 
 ### Question 3 · Explanation
 
-Answer:
+Answer: needs: tests makes docker-build wait for the tests job and run only if it succeeds. If the tests fail, the image is never built or smoke-tested, so a broken version can't move on to packaging, saving CI resources and time. We check the run on main after merging because the pull request run only tested a preview of the merge. Merging creates a new commit with its own SHA, and main may have changed since that preview. The run on main tests that exact commit, which holds all the approved changes. It confirms the real release passes the tests and the container check.
 
 ## Milestone 4 · Verify a staging release
 
 ### Checkpoint 4 · Evidence
 
-- Mode (`RENDER` or `LOCAL`):
-- Target URL:
-- Tested commit SHA:
-- Expected model version from Checkpoint 1:
-- Observed model version from `/ready` (`UNAVAILABLE` if it returned none):
-- Smoke check result (`PASS` or `FAIL`):
+- Mode (`RENDER` or `LOCAL`): RENDER
+- Target URL: https://ai53-leaf-phase2-patrick.onrender.com/
+- Tested commit SHA: 5a8506f
+- Expected model version from Checkpoint 1: phase1-reference-v1
+- Observed model version from `/ready` (`UNAVAILABLE` if it returned none): phase1-reference-v1
+- Smoke check result (`PASS` or `FAIL`): PASS
 - First error, if any:
 - Earlier Render attempt, if switching to local (URL if available and reason for switching):
 
 ### Question 4 · Explanation
 
-Answer:
+Answer: No. A 200 from /health only shows the API process is running. It doesn't show which model is serving predictions. An unexpected model_version means the deployment isn't the release we tested and approved. I would first check the commit SHA that was the base of the deployement, against the expected SHA.
 
 ## Milestone 5 · Compare input distributions
 
