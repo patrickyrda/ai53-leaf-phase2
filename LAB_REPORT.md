@@ -92,11 +92,20 @@ Fill each row from its own `summary.json`. Use the file from the CURRENT report 
 
 | Batch | Reference mean (`reference_mean`) | Batch mean (`current_mean`) | Method | Score | Threshold | Result (`DRIFT` or `NO DRIFT`) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `CURRENT` | | | | | | |
-| `SHIFTED` | | | | | | |
+| `CURRENT` | 0.4724440528104574 | 0.47574189751633994 | K-S p_value | 0.8079631540901643 | 0.05 | NO DRIFT |
+| `SHIFTED` | 0.4724440528104574 | 0.16466240836601304 | K-S p_value | 1.6911233892144742e-17 | 0.05 | DRIFT |
 
-- Final full test count:
+- Final full test count: 9 passed
 
 ### Question 5 · Explanation
 
-Answer:
+Answer: 
+
+Drift results. A p-value at or below the 0.05 threshold means DRIFT, and a higher value means NO DRIFT.
+
+- CURRENT: p = 0.808, which is above 0.05, so NO DRIFT. Its mean brightness (0.476) is almost the same as the reference (0.472).
+- SHIFTED: p ≈ 1.7 × 10⁻¹⁷, which is far below 0.05, so DRIFT. Its mean brightness fell from 0.472 to 0.165 because the photos were darkened.
+
+Real change. Photos taken in poor lighting, for example in the evening, in cloudy weather or in shade, or taken with a different camera.
+
+Why labels are needed. Drift only compares the photos, not the predictions. It shows that the inputs changed, but not whether the model is wrong. To check accuracy we need the true label of each photo so we can compare it with the model's prediction.
